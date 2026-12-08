@@ -10,6 +10,8 @@ A [Copier](https://copier.readthedocs.io) template for [Typst](https://typst.app
 fivethirtyeight color cycle from a matplotlib style, plus the tooling around it: a `justfile`, pre-commit hooks, CI,
 vendored fonts, and Typst/Touying skills for coding agents.
 
+For reports with the same color palette, see [typst-report-template](https://github.com/nikosavola/typst-report-template).
+
 ![Title slide of the demo deck](../example/images/title.svg)
 
 ## Creating a new presentation
