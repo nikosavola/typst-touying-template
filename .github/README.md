@@ -10,7 +10,8 @@ A [Copier](https://copier.readthedocs.io) template for [Typst](https://typst.app
 fivethirtyeight color cycle from a matplotlib style, plus the tooling around it: a `justfile`, pre-commit hooks, CI,
 vendored fonts, and Typst/Touying skills for coding agents.
 
-For reports with the same color palette, see [typst-report-template](https://github.com/nikosavola/typst-report-template).
+For reports with the same color palette, see
+[typst-report-template](https://github.com/nikosavola/typst-report-template).
 
 ![Title slide of the demo deck](../example/images/title.svg)
 
@@ -38,7 +39,7 @@ template fixes without touching your slides.
 | `just site`           | PDF plus an `index.html`, ready for GitHub Pages        |
 | `just plots`          | Rerun every `plots/*.py` matplotlib script with `uv`    |
 | `just check-overflow` | Fail if a slide's content spills onto an extra page     |
-| `just check-pdf`      | Validate the PDF as PDF/A-2b with veraPDF (Docker)      |
+| `just check-pdf`      | Validate the PDF as PDF/A-2a with veraPDF (Docker)      |
 | `just publish`        | Run both checks, then copy the PDF to `PUBLISH_DIR`     |
 | `just format`         | Format Typst sources with typstyle                      |
 | `just pre-commit`     | Run all hooks with [prek](https://github.com/j178/prek) |
@@ -81,8 +82,8 @@ use Copier above. `just agent-skills` restores the submodules in either case.
   [fivethirtyeight style](https://matplotlib.org/stable/gallery/style_sheets/fivethirtyeight.html). Blue `#008fd5`, red
   `#fc4f30`, grey `#8b8b8b` and purple `#810f7c` are taken as is. Slots 3 and 4 (gold `#e5ae38`, green `#6d904f`) are
   swapped for a brighter green `#68dc9b` and yellow `#ffdf54`.
-- Slides: `title-slide` (with an optional `logo`), `slide`, `focus-slide`, `image-slide` for a full-bleed photo, and a
-  numbered section slide per `=` heading. Section numbers step through the cycle.
+- Slides: `title-slide` (with an optional `logo`), `slide`, `focus-slide`, `image-slide` for a full-bleed photo (give
+  the image an `alt:`), and a numbered section slide per `=` heading. Section numbers step through the cycle.
 - Helpers: `cycle` (the six colors by name), `cycle-color(n)`, `stripe()` for the full palette, `section-outline()` for
   an agenda slide, and `callout(color:, title:, icon:)[..]`, where `icon: "!"` draws a round badge without an icon font.
   `ink(color)` darkens any color until text in it reads on white, which callout titles use.
@@ -94,9 +95,10 @@ use Copier above. `just agent-skills` restores the submodules in either case.
   allows, with an optional `note` under it, so no height has to be tuned by hand. Give `fig` and `fig-fill` paths from
   the project root, like `"/figures/plot.svg"`, and `alt: "..."` for screen readers. For a deck with its own folder of
   figures, wrap it once: `#let fig(name, ..args) = cycler.fig("/figures/" + name, ..args)` after
-  `#import "theme/cycler.typ"`. `values(json("/data/results.json"))` returns a function that shows a number from a data
-  file by key, inside `$..$`, so slides and a paper built from the same file always agree. `key(color, shape:)[..]` puts
-  a small line, dot or band before a label, so a `note` can name each color of a plot. `===` headings and
+  `#import "theme/cycler.typ"`. `eq("alt", $..$)` gives an equation the alternative description PDF/A-2a needs, e.g.
+  `#eq("E sub J", $E_J$)`. `values(json("/data/results.json"))` returns a function that shows a number from a data file
+  by key, inside `$..$`, so slides and a paper built from the same file always agree. `key(color, shape:)[..]` puts a
+  small line, dot or band before a label, so a `note` can name each color of a plot. `===` headings and
   `#quote(block: true)` are styled too.
 - Dense slides: `fit[..]` shrinks the text inside it just enough to fit the height the slide has left, so there's no
   need to hand-tune `text(size: 0.6em)` per slide. It never grows text and stops at `min:` (50% by default). Still too
@@ -120,10 +122,17 @@ use Copier above. `just agent-skills` restores the submodules in either case.
 - Diagrams: a `mermaid` code block, or `mermaid("...")`, renders a [Mermaid](https://mermaid.js.org) diagram in the
   cycle colors and deck font. [`merman`](https://github.com/Latias94/merman) does it natively in Typst, so the build
   needs no browser or Node.js. Pass `profile:` or any other `merman` parameter to override `mermaid-profile`.
-- PDFs are built as PDF 1.7 / PDF/A-2b (override with `PDF_STANDARD`), with title, author, subject and keywords in both
-  the document info and XMP metadata. CI checks conformance with veraPDF.
 - Roboto, Roboto Mono and Fira Math are vendored in `fonts/` (OFL), so decks render the same everywhere. Compile with
   `--font-path fonts`, which `just build` does for you.
+- PDFs are built as PDF 1.7 / PDF/A-2a (override with `PDF_STANDARD`), with title, author, subject and keywords in both
+  the document info and XMP metadata.
+
+## PDF/A-2a
+
+`just build` targets PDF/A-2a, the accessible archival conformance level: the deck is a tagged PDF with embedded fonts
+and XMP metadata. The level requires a description for every image and equation, so give images `alt:` (or
+`#fig(..., alt: "..")`) and equations `eq("..", $..$)`. A missing one stops the build, and `just check-pdf` validates
+the result with veraPDF; CI runs the same check.
 
 ## Agent skills
 

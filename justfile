@@ -8,8 +8,8 @@ DECK := env("DECK", if path_exists("main.typ") == "true" { "main.typ" } else { "
 BUILD_DIR := "build"
 DECK_NAME := file_stem(DECK)
 SITE_PDF := env("SITE_PDF", DECK_NAME + ".pdf")
-# PDF/A-2b is built on PDF 1.7: embedded fonts, XMP metadata, archivable.
-PDF_STANDARD := env("PDF_STANDARD", "1.7,a-2b")
+# PDF/A-2a is built on PDF 1.7: embedded fonts, XMP metadata, tagged and accessible.
+PDF_STANDARD := env("PDF_STANDARD", "1.7,a-2a")
 VERAPDF := "verapdf/cli@sha256:d5ee329657cf9bc4b2400392dd54c7d0a0ce9980ff6fa2da5590eebeec007cdb"
 SITE_TITLE := env("SITE_TITLE", DECK_NAME)
 # Typst only reads files under the root. Set ROOT=.. or higher when the deck sits inside a bigger
@@ -49,12 +49,12 @@ preview pages="": build
 [group('build')]
 check-overflow:
     mkdir -p {{ BUILD_DIR }}
-    typst compile --root {{ ROOT }} --font-path fonts --input overflow=error {{ DECK }} {{ BUILD_DIR }}/{{ DECK_NAME }}.pdf
+    typst compile --root {{ ROOT }} --font-path fonts --pdf-standard {{ PDF_STANDARD }} --input overflow=error {{ DECK }} {{ BUILD_DIR }}/{{ DECK_NAME }}.pdf
 
-# Validate the PDF against PDF/A-2b with veraPDF (needs Docker)
+# Validate the PDF against PDF/A-2a with veraPDF (needs Docker)
 [group('build')]
 check-pdf: build
-    docker run --rm -v "$PWD/{{ BUILD_DIR }}":/data {{ VERAPDF }} --flavour 2b --format text /data/{{ DECK_NAME }}.pdf
+    docker run --rm -v "$PWD/{{ BUILD_DIR }}":/data {{ VERAPDF }} --flavour 2a --format text /data/{{ DECK_NAME }}.pdf
 
 # Check overflow and PDF/A, then copy the PDF to PUBLISH_DIR, replacing the copy there
 [group('build')]

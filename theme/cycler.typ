@@ -49,6 +49,9 @@
 /// plain `cycle.grey` is too faint for text this small.
 #let fine(body) = text(size: 0.62em, fill: ink(cycle.grey), body)
 
+/// An equation with the alternative text that PDF/A-2a requires: `#eq("E sub J", $E_J$)`.
+#let eq(alt, body, ..args) = math.equation(alt: alt, body, ..args)
+
 // A length, ratio or relative length, resolved against `full`; none for auto. Needs context.
 #let _resolve(x, full) = if x == auto { none } else if type(x) == ratio { x * full } else if (
   type(x) == relative
@@ -605,11 +608,13 @@
     stroke: (left: 3pt + cycle.grey.lighten(40%)),
   )
   // After the raw-block styling, so a mermaid fence becomes a diagram rather than a code panel.
-  // Explicit typography, since the fence's own context carries the mono font.
-  show raw.where(lang: "mermaid", block: true): merman.show-mermaid-blocks(
+  // Explicit typography, since the fence's own context carries the mono font. A fence has no place
+  // for a description, so its source stands in as the alt text PDF/A-2a needs.
+  show raw.where(lang: "mermaid", block: true): it => merman.show-mermaid-blocks(
     profile: mermaid-profile,
     typography: (font: font, size: 0.9 * text-size),
-  )
+    alt: it.text,
+  )(it)
   show link: set text(fill: cycle.blue)
   // Level 1 and 2 headings become sections and slide titles, so level 3 is the in-slide heading.
   show heading.where(level: 3): set text(size: 1.1em, fill: cycle.blue)
