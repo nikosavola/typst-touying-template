@@ -43,7 +43,7 @@
 - Bullets, with *highlights* in the primary color
   - Nested bullets get a dash
 - `inline code` and #link("https://typst.app")[links]
-- Inline math: $e^(i pi) + 1 = 0$
+- Inline math: #eq("e to the i pi plus one equals zero", $e^(i pi) + 1 = 0$)
 - `#speaker-note[...]` holds notes that never show on the slide
 
 #speaker-note[Like this one. Set `config-common(show-notes-on-second-screen: right)` to get them next to each slide, for pdfpc or a presenter view.]
@@ -138,9 +138,12 @@
   line((0, 0), (w, 0), stroke: 1.2pt + black)
   line((0, 0), (0, h), stroke: 1.2pt + black)
   for (i, (label, f)) in (
-    ([$sin x$], x => calc.sin(x)),
-    ([$sin x dot e^(-x slash 8)$], x => calc.sin(x) * calc.exp(-x / 8)),
-    ([$cos 2x slash 2$], x => calc.cos(2 * x) / 2),
+    (eq("sine of x", $sin x$), x => calc.sin(x)),
+    (
+      eq("sine of x times e to the minus x over eight", $sin x dot e^(-x slash 8)$),
+      x => calc.sin(x) * calc.exp(-x / 8),
+    ),
+    (eq("cosine of two x over two", $cos 2x slash 2$), x => calc.cos(2 * x) / 2),
   ).enumerate() {
     let c = cycle-color(i)
     line(..xs.map(x => (x * sx, h / 2 + f(x) * sy)), stroke: 1.8pt + c)
@@ -176,11 +179,12 @@
 #slide(composer: (1.6fr, 1fr))[
   #fig-fill(
     "/example/plots/resonance.svg",
-    explain: [Transmission of a resonator against frequency, for #key(cycle.blue)[$Q = 10$], #key(cycle.red)[$Q = 30$] and #key(cycle.green)[$Q = 100$]. `fig-fill` sizes the plot to the room left above this `note`, and `key` marks each color.],
+    alt: "Transmission of a resonator against frequency, for quality factors of 10, 30 and 100",
+    explain: [Transmission of a resonator against frequency, for #key(cycle.blue)[#eq("Q equals 10", $Q = 10$)], #key(cycle.red)[#eq("Q equals 30", $Q = 30$)] and #key(cycle.green)[#eq("Q equals 100", $Q = 100$)]. `fig-fill` sizes the plot to the room left above this `note`, and `key` marks each color.],
   )
 ][
   #compare(
-    ([Usual], [Quote $Q$ from the width at half power.]),
+    ([Usual], [Quote #eq("Q", $Q$) from the width at half power.]),
     ([Here], [Fit the whole line shape, so the tails count too.]),
   )
   #v(0.6em)
@@ -219,7 +223,7 @@
 
 == A full-bleed image
 
-#image-slide(image("media/aurora.jpg"))[
+#image-slide(image("media/aurora.jpg", alt: "Aurora over a snowy landscape"))[
   `image-slide(image("photo.jpg"))[...]` #h(1fr) #text(size: 0.5em, weight: "regular")[Photo: Vincent Guth, CC0]
 ]
 
@@ -264,7 +268,7 @@
 #let num = values(json("/example/data/results.json"))
 
 #slide(composer: (1fr, 1fr))[
-  The fit gives $Q = #num("q_fit") plus.minus #num("q_err")$ at $f_0 = #num("f0_ghz")$ GHz, from $#num("n_points")$ points.
+  The fit gives #eq("Q equals the fitted value plus or minus its error", $Q = #num("q_fit") plus.minus #num("q_err")$) at #eq("f zero equals the fitted frequency in GHz", $f_0 = #num("f0_ghz")$) GHz, from #eq("the number of fitted points", $#num("n_points")$) points.
 
   #v(0.6em)
   #small[
@@ -284,33 +288,53 @@
 == Math
 
 #slide(composer: (1fr, 1fr))[
-  $ X(f) = integral_(-infinity)^(infinity) x(t) e^(-i 2 pi f t) dif t $
+  #eq(
+    "X of f equals the integral from minus infinity to infinity of x of t times e to the minus i two pi f t with respect to t",
+    block: true,
+    $ X(f) = integral_(-infinity)^(infinity) x(t) e^(-i 2 pi f t) dif t $,
+  )
   #v(0.5em)
-  $ mat(1, 2; 3, 4) vec(x, y) = vec(5, 6) $
+  #eq(
+    "the two by two matrix one, two; three, four times the vector x, y equals the vector five, six",
+    block: true,
+    $ mat(1, 2; 3, 4) vec(x, y) = vec(5, 6) $,
+  )
 ][
   #set text(size: 0.9em)
   Heisenberg equation of motion
-  $ dif / (dif t) A_H (t) = i / ℏ [H, A_H (t)] + ((partial A) / (partial t))_H $
+  #eq(
+    "the derivative of A sub H with respect to t equals i over hbar times the commutator of H and A sub H, plus the partial derivative of A with respect to t, all in the Heisenberg picture",
+    block: true,
+    $ dif / (dif t) A_H (t) = i / ℏ [H, A_H (t)] + ((partial A) / (partial t))_H $,
+  )
   and the uncertainty it leads to
-  $ sigma_x sigma_p >= ℏ / 2 $
+  #eq("sigma x times sigma p is at least hbar over two", block: true, $ sigma_x sigma_p >= ℏ / 2 $)
 ]
 
 == Quantum field theory
 
 #set math.equation(numbering: "(1)")
 
-The generating functional of $phi^4$ theory,
-$
-  Z[J] = integral cal(D) phi exp(
-    i integral dif^4 x [1 / 2 partial_mu phi partial^mu phi - 1 / 2 m^2 phi^2 - lambda / 4! phi^4 + J phi]
-  ),
-$
-and the Standard Model Lagrangian, with $D_mu = partial_mu - i g_s G_mu^a T^a - i g W_mu^b tau^b / 2 - i g' Y B_mu$,
-$
-  cal(L)_"SM" = & - 1 / 4 F_(mu nu)^a F^(a mu nu) + i macron(psi) gamma^mu D_mu psi \
-  & quad + (D_mu Phi)^dagger (D^mu Phi) - mu^2 Phi^dagger Phi - lambda (Phi^dagger Phi)^2 \
-  & quad - (y_(i j) macron(psi)_(L i) Phi psi_(R j) + "h.c.") .
-$
+The generating functional of #eq("phi to the fourth", $phi^4$) theory,
+#eq(
+  "Z of J equals the path integral over phi of the exponential of i times the integral over four-dimensional x of one half partial mu phi partial superscript mu phi minus one half m squared phi squared minus lambda over four factorial phi to the fourth plus J phi",
+  block: true,
+  $
+    Z[J] = integral cal(D) phi exp(
+      i integral dif^4 x [1 / 2 partial_mu phi partial^mu phi - 1 / 2 m^2 phi^2 - lambda / 4! phi^4 + J phi]
+    ),
+  $,
+)
+and the Standard Model Lagrangian, with #eq("D sub mu equals partial sub mu minus i g sub s G sub mu superscript a T superscript a minus i g W sub mu superscript b tau superscript b over two minus i g prime Y B sub mu", $D_mu = partial_mu - i g_s G_mu^a T^a - i g W_mu^b tau^b / 2 - i g' Y B_mu$),
+#eq(
+  "the Standard Model Lagrangian: minus one quarter F sub mu nu superscript a F superscript a mu nu plus i psi bar gamma superscript mu D sub mu psi plus the Hermitian conjugate of the Higgs kinetic term, minus mu squared Phi dagger Phi minus lambda times Phi dagger Phi squared, minus the Yukawa couplings of the left- and right-handed fermions to the Higgs, plus the Hermitian conjugate",
+  block: true,
+  $
+    cal(L)_"SM" = & - 1 / 4 F_(mu nu)^a F^(a mu nu) + i macron(psi) gamma^mu D_mu psi \
+    & quad + (D_mu Phi)^dagger (D^mu Phi) - mu^2 Phi^dagger Phi - lambda (Phi^dagger Phi)^2 \
+    & quad - (y_(i j) macron(psi)_(L i) Phi psi_(R j) + "h.c.") .
+  $,
+)
 
 #set math.equation(numbering: none)
 
@@ -326,7 +350,7 @@ $
       instead of a hand-tuned `text(size: 0.6em)`
     - It never grows text, and it stops at `min: 50%`, so a slide that is far too full still
       shows that it is
-    - Math scales with it: $Q^(-1) = Q_"i"^(-1) + Q_"c"^(-1)$
+    - Math scales with it: #eq("Q inverse equals Q sub i inverse plus Q sub c inverse", $Q^(-1) = Q_"i"^(-1) + Q_"c"^(-1)$)
     - Give it `height:` to fill a fixed box instead, or `align: top` to pin the text up
     - Here the figure on the left takes the column height with `fig-fill`, and these
       bullets take whatever size fits next to it. Add a bullet and they shrink, remove one and they
@@ -388,6 +412,7 @@ $
   #align(center + horizon, qrcode(
     "https://github.com/nikosavola/typst-touying-template",
     width: 6cm,
+    alt: "QR code linking to github.com/nikosavola/typst-touying-template",
   ))
 ]
 
